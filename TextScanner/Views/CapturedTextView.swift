@@ -30,14 +30,28 @@ struct CapturedTextView: View {
                 actionButton(systemImage: "square.and.arrow.up", action: shareText)
                 Spacer()
                 actionButton(systemImage: "square.and.arrow.down", action: saveText)
+                Spacer()
+                Button { dismiss() } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: 18, weight: .medium))
+                        .foregroundStyle(.red)
+                        .frame(width: 44, height: 44)
+                        .background(
+                            Circle()
+                                .fill(Color(.systemGray5))
+                        )
+                }
             }
             .padding(.horizontal, 32)
             .padding(.top, 16)
-            .padding(.bottom, 12)
+            .padding(.bottom, 16)
 
             SelectableTextView(text: capturedText, selectedText: $selectedText)
         }
         .background(Color(.systemBackground))
+        .presentationDragIndicator(.hidden)
+        .interactiveDismissDisabled()
+        .presentationBackgroundInteraction(.disabled)
         .overlay {
             if let message = confirmationMessage {
                 confirmationOverlay(message: message)

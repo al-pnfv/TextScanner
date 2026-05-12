@@ -16,19 +16,24 @@ struct CircleButton: View {
     /// The SF Symbol name for the button's icon.
     let systemImage: String
 
+    var isActive: Bool = false
+
     /// Action invoked when the button is tapped.
     let action: () -> Void
+
+    private let accentColor = Color(red: 1.0, green: 0.82, blue: 0.28)
 
     var body: some View {
         Button(action: action) {
             Image(systemName: systemImage)
                 .font(.system(size: 20, weight: .medium))
-                .foregroundColor(.white)
+                .foregroundColor(isActive ? .black : .white)
                 .frame(width: 50, height: 50)
                 .background(
                     Circle()
-                        .fill(Color.black.opacity(0.5))
+                        .fill(isActive ? accentColor : Color.gray.opacity(0.5))
                 )
         }
+        .animation(.easeInOut(duration: 0.3), value: isActive)
     }
 }

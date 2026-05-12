@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 /// Root view of the TextScanner app.
 ///
@@ -21,6 +22,9 @@ struct ContentView: View {
 
     /// Tracks the app's foreground/background state for permission re-checking.
     @Environment(\.scenePhase) private var scenePhase
+
+    @State private var showHistory = false
+    @Query private var savedRecords: [ScanRecord]
 
     var body: some View {
         ZStack {
@@ -59,6 +63,9 @@ struct ContentView: View {
         }
         .sheet(isPresented: $viewModel.showCapturedSheet) {
             CapturedTextView(capturedText: viewModel.capturedText)
+        }
+        .sheet(isPresented: $showHistory) {
+            ScanHistoryView()
         }
     }
 
@@ -99,8 +106,8 @@ struct ContentView: View {
                 // Future step: language selection sheet
             }
             Spacer()
-            CircleButton(systemImage: "doc.text") {
-                // Future step: saved recognitions list
+            CircleButton(systemImage: "doc.text", isActive: !savedRecords.isEmpty) {
+                showHistory = true
             }
         }
         .padding(.horizontal, 16)
