@@ -19,16 +19,7 @@ struct LanguageSelectionView: View {
             HStack {
                 autoButton
                 Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.red)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            Circle()
-                                .fill(Color(.systemGray5))
-                        )
-                }
+                ActionButton(systemImage: "xmark", color: .red) { dismiss() }
             }
             .padding(.horizontal, 32)
             .padding(.top, 16)
@@ -55,10 +46,7 @@ struct LanguageSelectionView: View {
             }
             .listStyle(.plain)
         }
-        .background(Color(.systemBackground))
-        .presentationDragIndicator(.hidden)
-        .interactiveDismissDisabled()
-        .presentationBackgroundInteraction(.disabled)
+        .lockedSheet()
     }
 
     // Amber pill button that resets to auto-detect mode.

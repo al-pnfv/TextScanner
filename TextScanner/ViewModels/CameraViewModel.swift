@@ -50,11 +50,11 @@ final class CameraViewModel {
     // MARK: - Init
 
     init(
-        cameraService: CameraService = CameraService(),
-        textRecognitionService: TextRecognitionService = VisionTextRecognitionService()
+        cameraService: CameraService? = nil,
+        textRecognitionService: TextRecognitionService? = nil
     ) {
-        self.cameraService = cameraService
-        self.textRecognitionService = textRecognitionService
+        self.cameraService = cameraService ?? CameraService()
+        self.textRecognitionService = textRecognitionService ?? VisionTextRecognitionService()
         if let saved = UserDefaults.standard.stringArray(forKey: "selectedLanguages") {
             self.selectedLanguages = Set(saved.compactMap { RecognitionLanguage(rawValue: $0) })
         }

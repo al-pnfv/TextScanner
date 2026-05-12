@@ -26,6 +26,10 @@ final class CameraService: NSObject, @unchecked Sendable {
     private let videoOutputQueue = DispatchQueue(label: "com.textscanner.camera.videoOutput")
     private let processingLock = OSAllocatedUnfairLock(initialState: false)
 
+    nonisolated override init() {
+        super.init()
+    }
+
     // MARK: - Session Lifecycle
 
     // Configures and starts the capture session on a background queue.

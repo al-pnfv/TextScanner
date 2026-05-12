@@ -60,10 +60,7 @@ struct ScanHistoryView: View {
                 recordList
             }
         }
-        .background(Color(.systemBackground))
-        .presentationDragIndicator(.hidden)
-        .interactiveDismissDisabled()
-        .presentationBackgroundInteraction(.disabled)
+        .lockedSheet()
         .sheet(item: $selectedRecord) { record in
             ScanDetailView(record: record)
         }
@@ -74,20 +71,11 @@ struct ScanHistoryView: View {
     private var topBar: some View {
         VStack(spacing: 0) {
             HStack {
-                actionButton(systemImage: "line.3.horizontal.decrease.circle") {
+                ActionButton(systemImage: "line.3.horizontal.decrease.circle") {
                     withAnimation { showFilters.toggle() }
                 }
                 Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.red)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            Circle()
-                                .fill(Color(.systemGray5))
-                        )
-                }
+                ActionButton(systemImage: "xmark", color: .red) { dismiss() }
             }
             .padding(.horizontal, 32)
             .padding(.top, 16)
@@ -180,9 +168,9 @@ struct ScanHistoryView: View {
                 .lineLimit(2)
 
             HStack(spacing: 6) {
-                tag(record.language, color: .blue)
-                tag(record.textSize.rawValue.capitalized, color: .orange)
-                tag(Self.dateFormatter.string(from: record.savedAt), color: .green)
+                TagView(title: record.language, color: .blue)
+                TagView(title: record.textSize.rawValue.capitalized, color: .orange)
+                TagView(title: Self.dateFormatter.string(from: record.savedAt), color: .green)
             }
         }
     }
@@ -205,15 +193,6 @@ struct ScanHistoryView: View {
 
     // MARK: - Helpers
 
-    private func tag(_ title: String, color: Color) -> some View {
-        Text(title)
-            .font(.caption2.weight(.medium))
-            .padding(.horizontal, 8)
-            .padding(.vertical, 3)
-            .background(color.opacity(0.15), in: Capsule())
-            .foregroundStyle(color)
-    }
-
     private func filterTag(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
@@ -225,19 +204,6 @@ struct ScanHistoryView: View {
                     in: Capsule()
                 )
                 .foregroundStyle(isSelected ? Color.blue : .primary)
-        }
-    }
-
-    private func actionButton(systemImage: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .background(
-                    Circle()
-                        .fill(Color(.systemGray5))
-                )
         }
     }
 

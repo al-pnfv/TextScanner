@@ -8,7 +8,6 @@
 import SwiftUI
 import SwiftData
 import NaturalLanguage
-import UIKit
 
 // Sheet displaying captured text with copy, share, and save actions.
 // Supports native text selection; actions operate on selection or full text.
@@ -23,22 +22,13 @@ struct CapturedTextView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                actionButton(systemImage: "doc.on.doc", action: copyText)
+                ActionButton(systemImage: "doc.on.doc", action: copyText)
                 Spacer()
-                actionButton(systemImage: "square.and.arrow.up", action: shareText)
+                ActionButton(systemImage: "square.and.arrow.up", action: shareText)
                 Spacer()
-                actionButton(systemImage: "square.and.arrow.down", action: saveText)
+                ActionButton(systemImage: "square.and.arrow.down", action: saveText)
                 Spacer()
-                Button { dismiss() } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundStyle(.red)
-                        .frame(width: 44, height: 44)
-                        .background(
-                            Circle()
-                                .fill(Color(.systemGray5))
-                        )
-                }
+                ActionButton(systemImage: "xmark", color: .red) { dismiss() }
             }
             .padding(.horizontal, 32)
             .padding(.top, 16)
@@ -46,15 +36,8 @@ struct CapturedTextView: View {
 
             SelectableTextView(text: capturedText, selectedText: $selectedText)
         }
-        .background(Color(.systemBackground))
-        .presentationDragIndicator(.hidden)
-        .interactiveDismissDisabled()
-        .presentationBackgroundInteraction(.disabled)
-        .overlay {
-            if let message = confirmationMessage {
-                confirmationOverlay(message: message)
-            }
-        }
+        .lockedSheet()
+        .confirmationOverlay(message: $confirmationMessage)
     }
 
     // Uses selected text if any, otherwise the full captured text.
@@ -65,36 +48,15 @@ struct CapturedTextView: View {
         return capturedText
     }
 
-    private func actionButton(systemImage: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: systemImage)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(.primary)
-                .frame(width: 44, height: 44)
-                .background(
-                    Circle()
-                        .fill(Color(.systemGray5))
-                )
-        }
-    }
-
     // MARK: - Actions
 
     private func copyText() {
         UIPasteboard.general.string = activeText
-        showConfirmation("Copied")
+        showConfirmation("Copied", binding: $confirmationMessage)
     }
 
     private func shareText() {
-        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let root = scene.keyWindow?.rootViewController else { return }
-
-        let presented = root.presentedViewController ?? root
-        let activityVC = UIActivityViewController(
-            activityItems: [activeText],
-            applicationActivities: nil
-        )
-        presented.present(activityVC, animated: true)
+        ShareHelper.share(activeText)
     }
 
     // Saves text to SwiftData; skips if duplicate exists.
@@ -107,7 +69,7 @@ struct CapturedTextView: View {
         let exists = (try? modelContext.fetchCount(descriptor)) ?? 0 > 0
 
         if exists {
-            showConfirmation("Already Saved")
+            showConfirmation("Already Saved", binding: $confirmationMessage)
             return
         }
 
@@ -119,18 +81,7 @@ struct CapturedTextView: View {
             textSize: size
         )
         modelContext.insert(record)
-        showConfirmation("Saved")
-    }
-
-    private func showConfirmation(_ message: String) {
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
-            confirmationMessage = message
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-            withAnimation(.easeOut(duration: 0.3)) {
-                confirmationMessage = nil
-            }
-        }
+        showConfirmation("Saved", binding: $confirmationMessage)
     }
 
     // MARK: - Language Detection
@@ -161,20 +112,6 @@ struct CapturedTextView: View {
         if detected.count > 1 { return "Multi" }
         return Locale.current.localizedString(forLanguageCode: detected[0].rawValue)
             ?? detected[0].rawValue
-    }
-
-    private func confirmationOverlay(message: String) -> some View {
-        VStack(spacing: 12) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(.system(size: 48))
-                .foregroundStyle(.green)
-            Text(message)
-                .font(.headline)
-                .foregroundStyle(.primary)
-        }
-        .padding(24)
-        .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
-        .transition(.scale.combined(with: .opacity))
     }
 }
 
@@ -215,12 +152,17 @@ struct SelectableTextView: UIViewRepresentable {
         }
 
         func textViewDidChangeSelection(_ textView: UITextView) {
-            guard let range = textView.selectedTextRange else {
-                selectedText = nil
-                return
+            let newValue: String?
+            if let range = textView.selectedTextRange,
+               let selected = textView.text(in: range),
+               !selected.isEmpty {
+                newValue = selected
+            } else {
+                newValue = nil
             }
-            let selected = textView.text(in: range)
-            selectedText = (selected?.isEmpty == false) ? selected : nil
+            DispatchQueue.main.async {
+                self.selectedText = newValue
+            }
         }
     }
 }
