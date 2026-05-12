@@ -57,6 +57,9 @@ struct ContentView: View {
         .onDisappear {
             viewModel.stopCamera()
         }
+        .sheet(isPresented: $viewModel.showCapturedSheet) {
+            CapturedTextView(capturedText: viewModel.capturedText)
+        }
     }
 
     // MARK: - Camera Content

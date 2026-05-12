@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 @main
 struct TextScannerApp: App {
@@ -17,6 +18,7 @@ struct TextScannerApp: App {
             ContentView()
                 .preferredColorScheme(.dark)
         }
+        .modelContainer(for: ScanRecord.self)
     }
 }
 

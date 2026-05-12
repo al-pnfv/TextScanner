@@ -129,7 +129,7 @@ final class CameraService: NSObject, @unchecked Sendable {
               captureSession.canAddInput(input) else { return }
         captureSession.addInput(input)
 
-        captureSession.sessionPreset = .photo
+        captureSession.sessionPreset = .hd1920x1080
 
         videoOutput.alwaysDiscardsLateVideoFrames = true
         videoOutput.setSampleBufferDelegate(self, queue: videoOutputQueue)
@@ -142,7 +142,15 @@ final class CameraService: NSObject, @unchecked Sendable {
         }
 
         let levels = Self.buildZoomLevels(for: device)
-        let defaultLevel = levels.first(where: { $0.displayFactor == 1.0 }) ?? levels.first
+        let defaultLevel = levels.first
+
+        if let defaultLevel {
+            do {
+                try device.lockForConfiguration()
+                device.videoZoomFactor = defaultLevel.zoomFactor
+                device.unlockForConfiguration()
+            } catch {}
+        }
 
         DispatchQueue.main.async { [weak self] in
             self?.onSessionConfigured?(levels, defaultLevel)

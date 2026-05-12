@@ -43,7 +43,8 @@ final class VisionTextRecognitionService: TextRecognitionService, @unchecked Sen
                 // Results are read synchronously from the request after perform() returns.
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
-                request.usesLanguageCorrection = true
+                request.usesLanguageCorrection = false
+                request.minimumTextHeight = 0.05
 
                 // The pixel buffer is already rotated to portrait by the video output connection,
                 // so no orientation hint is needed — Vision sees the image upright.

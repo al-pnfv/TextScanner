@@ -54,6 +54,12 @@ final class CameraViewModel {
     /// The currently active zoom level, highlighted in the zoom control UI.
     private(set) var currentZoomLevel: ZoomLevel?
 
+    /// The text captured when the user taps the capture button.
+    private(set) var capturedText: String = ""
+
+    /// Controls presentation of the captured text sheet.
+    var showCapturedSheet = false
+
     // MARK: - Services
 
     /// Camera capture service providing live preview and video frames.
@@ -142,12 +148,14 @@ final class CameraViewModel {
 
     // MARK: - Text Capture
 
-    /// Captures the currently recognized text for saving.
-    ///
-    /// Placeholder for future implementation — will save the current
-    /// recognized text regions and navigate to a detail/edit screen.
+    /// Joins the currently recognized text regions into a single string
+    /// and presents the captured text sheet.
     func captureText() {
-        // Will be implemented in a future step
+        guard !recognizedRegions.isEmpty else { return }
+        capturedText = recognizedRegions
+            .map(\.text)
+            .joined(separator: "\n")
+        showCapturedSheet = true
     }
 
     // MARK: - Private Setup
