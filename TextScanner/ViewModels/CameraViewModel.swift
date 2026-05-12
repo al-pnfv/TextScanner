@@ -60,6 +60,9 @@ final class CameraViewModel {
     /// Controls presentation of the captured text sheet.
     var showCapturedSheet = false
 
+    /// True while the multi-frame capture is collecting frames.
+    private(set) var isCapturing = false
+
     /// The selected recognition languages, persisted in UserDefaults.
     /// Empty set means auto-detect.
     var selectedLanguages: Set<RecognitionLanguage> = [] {
@@ -80,6 +83,12 @@ final class CameraViewModel {
 
     /// Timestamp of the last non-empty recognition result, used for temporal smoothing.
     @ObservationIgnored private var lastDetectionTime: ContinuousClock.Instant?
+
+    /// Buffer collecting recognition results from multiple frames during capture.
+    @ObservationIgnored private var captureBuffer: [[RecognizedTextRegion]] = []
+
+    /// Number of frames to collect for multi-frame confidence boosting.
+    @ObservationIgnored private let captureFrameCount = 7
 
     // MARK: - Initialization
 
@@ -160,14 +169,86 @@ final class CameraViewModel {
 
     // MARK: - Text Capture
 
-    /// Joins the currently recognized text regions into a single string
-    /// and presents the captured text sheet.
+    /// Starts multi-frame capture: collects recognition results from several
+    /// consecutive frames, then merges them by picking the highest-confidence
+    /// version of each text line (matched by bounding box overlap).
     func captureText() {
-        guard !recognizedRegions.isEmpty else { return }
-        capturedText = recognizedRegions
+        guard !recognizedRegions.isEmpty, !isCapturing else { return }
+        captureBuffer = []
+        isCapturing = true
+    }
+
+    /// Called when enough frames have been collected. Merges all buffered
+    /// recognition results and presents the captured text sheet.
+    private func finishCapture() {
+        isCapturing = false
+        let merged = Self.mergeFrames(captureBuffer)
+        captureBuffer = []
+
+        guard !merged.isEmpty else { return }
+        capturedText = merged
             .map(\.text)
             .joined(separator: "\n")
         showCapturedSheet = true
+    }
+
+    // MARK: - Multi-Frame Merge
+
+    /// Merges recognition results from multiple frames by grouping text regions
+    /// that overlap spatially and keeping the highest-confidence version of each.
+    /// Regions appearing in fewer than 2 frames are filtered as noise.
+    static func mergeFrames(_ frames: [[RecognizedTextRegion]]) -> [RecognizedTextRegion] {
+        var groups: [(best: RecognizedTextRegion, count: Int)] = []
+
+        for frame in frames {
+            for region in frame {
+                if let idx = groups.firstIndex(where: {
+                    iou($0.best.boundingBox, region.boundingBox) > 0.3 ||
+                    textSimilarity($0.best.text, region.text) > 0.8
+                }) {
+                    groups[idx].count += 1
+                    if region.confidence > groups[idx].best.confidence {
+                        groups[idx].best = region
+                    }
+                } else {
+                    groups.append((best: region, count: 1))
+                }
+            }
+        }
+
+        let minAppearances = max(2, frames.count / 3)
+        return groups
+            .filter { $0.count >= minAppearances }
+            .sorted { $0.best.boundingBox.origin.y > $1.best.boundingBox.origin.y }
+            .map(\.best)
+    }
+
+    /// Intersection over Union for two rectangles.
+    private static func iou(_ a: CGRect, _ b: CGRect) -> CGFloat {
+        let intersection = a.intersection(b)
+        guard !intersection.isNull else { return 0 }
+        let intersectionArea = intersection.width * intersection.height
+        let unionArea = a.width * a.height + b.width * b.height - intersectionArea
+        guard unionArea > 0 else { return 0 }
+        return intersectionArea / unionArea
+    }
+
+    /// Character-level similarity between two strings (0.0–1.0).
+    /// Uses the ratio of shared characters to the longer string's length.
+    static func textSimilarity(_ a: String, _ b: String) -> Double {
+        let aLower = a.lowercased()
+        let bLower = b.lowercased()
+        guard !aLower.isEmpty && !bLower.isEmpty else { return 0 }
+
+        var bChars = Array(bLower)
+        var matches = 0
+        for char in aLower {
+            if let idx = bChars.firstIndex(of: char) {
+                matches += 1
+                bChars.remove(at: idx)
+            }
+        }
+        return Double(matches) / Double(max(aLower.count, bLower.count))
     }
 
     // MARK: - Private Setup
@@ -196,7 +277,8 @@ final class CameraViewModel {
             guard let self else { return }
             Task { @MainActor in
                 let languages = self.selectedLanguages.map(\.visionLanguageCode)
-                let regions = await self.textRecognitionService.recognize(in: pixelBuffer, languages: languages)
+                let useCorrection = self.isCapturing
+                let regions = await self.textRecognitionService.recognize(in: pixelBuffer, languages: languages, languageCorrection: useCorrection)
 
                 if !regions.isEmpty {
                     self.lastDetectionTime = .now
@@ -207,7 +289,13 @@ final class CameraViewModel {
                     self.recognizedRegions = []
                     self.hasDetectedText = false
                 }
-                // else: keep previous highlights during brief detection gaps
+
+                if self.isCapturing && !regions.isEmpty {
+                    self.captureBuffer.append(regions)
+                    if self.captureBuffer.count >= self.captureFrameCount {
+                        self.finishCapture()
+                    }
+                }
 
                 self.cameraService.frameProcessingComplete()
             }

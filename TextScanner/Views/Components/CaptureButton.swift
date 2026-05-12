@@ -27,6 +27,9 @@ struct CaptureButton: View {
     /// Driven by whether text is currently detected in the camera frame.
     let isActive: Bool
 
+    /// True while multi-frame capture is in progress.
+    var isCapturing: Bool = false
+
     /// Action invoked when the button is tapped while active.
     let action: () -> Void
 
@@ -59,8 +62,7 @@ struct CaptureButton: View {
                 .frame(width: 149, height: 50)
                 .scaleEffect(isActive && isPulsing ? 1.04 : 1.0)
 
-            // "Capture" label centered on the button
-            Text("Capture")
+            Text(isCapturing ? "Scanning..." : "Capture")
                 .font(.system(size: 19, weight: .heavy, design: .rounded))
                 .tracking(0.5)
                 .foregroundColor(isActive ? .black.opacity(0.7) : .white.opacity(0.4))

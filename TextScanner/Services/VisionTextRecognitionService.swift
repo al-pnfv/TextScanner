@@ -36,15 +36,15 @@ final class VisionTextRecognitionService: TextRecognitionService, @unchecked Sen
     ///
     /// - Parameter pixelBuffer: The camera frame to analyze.
     /// - Returns: Detected text regions with bounding boxes and confidence scores.
-    nonisolated func recognize(in pixelBuffer: CVPixelBuffer, languages: [String]) async -> [RecognizedTextRegion] {
+    nonisolated func recognize(in pixelBuffer: CVPixelBuffer, languages: [String], languageCorrection: Bool = false) async -> [RecognizedTextRegion] {
         await withCheckedContinuation { continuation in
             recognitionQueue.async {
                 // Create a text recognition request without completion handler.
                 // Results are read synchronously from the request after perform() returns.
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
-                request.usesLanguageCorrection = false
-                request.minimumTextHeight = 0.05
+                request.usesLanguageCorrection = languageCorrection
+//                request.minimumTextHeight = 0.05
                 if !languages.isEmpty {
                     request.recognitionLanguages = languages
                 }

@@ -43,7 +43,8 @@ struct CapturedTextView: View {
                 }
             }
             .padding(.horizontal, 32)
-            .padding(.bottom, 12)
+            .padding(.top, 16)
+            .padding(.bottom, 16)
 
             SelectableTextView(text: capturedText, selectedText: $selectedText)
         }

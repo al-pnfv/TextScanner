@@ -27,5 +27,5 @@ protocol TextRecognitionService: AnyObject {
     ///   Expected to be in the camera sensor's native (landscape) orientation.
     /// - Returns: An array of recognized text regions found in the frame.
     ///   Returns an empty array if no text is detected or if recognition fails.
-    func recognize(in pixelBuffer: CVPixelBuffer, languages: [String]) async -> [RecognizedTextRegion]
+    func recognize(in pixelBuffer: CVPixelBuffer, languages: [String], languageCorrection: Bool) async -> [RecognizedTextRegion]
 }

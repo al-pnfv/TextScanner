@@ -133,7 +133,7 @@ struct ContentView: View {
             }
 
             // Capture button — active only when text is detected
-            CaptureButton(isActive: viewModel.hasDetectedText) {
+            CaptureButton(isActive: viewModel.hasDetectedText, isCapturing: viewModel.isCapturing) {
                 viewModel.captureText()
             }
             .padding(.bottom, 30)

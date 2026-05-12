@@ -46,7 +46,7 @@ struct ScanDetailView: View {
             }
             .padding(.horizontal, 32)
             .padding(.top, 16)
-            .padding(.bottom, 12)
+            .padding(.bottom, 16)
 
             HStack(spacing: 6) {
                 tag(record.language, color: .blue)
