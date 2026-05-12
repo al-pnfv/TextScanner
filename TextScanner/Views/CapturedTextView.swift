@@ -43,8 +43,7 @@ struct CapturedTextView: View {
                 }
             }
             .padding(.horizontal, 32)
-            .padding(.top, 16)
-            .padding(.bottom, 16)
+            .padding(.bottom, 12)
 
             SelectableTextView(text: capturedText, selectedText: $selectedText)
         }
@@ -137,11 +136,30 @@ struct CapturedTextView: View {
     // MARK: - Language Detection
 
     private func detectLanguage(_ text: String) -> String {
+        let lines = text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+        var detected: [NLLanguage] = []
         let recognizer = NLLanguageRecognizer()
-        recognizer.processString(text)
-        guard let language = recognizer.dominantLanguage else { return "unknown" }
-        return Locale.current.localizedString(forLanguageCode: language.rawValue)
-            ?? language.rawValue
+
+        for line in lines {
+            recognizer.reset()
+            recognizer.processString(line)
+            if let lang = recognizer.dominantLanguage, !detected.contains(lang) {
+                detected.append(lang)
+            }
+        }
+
+        if detected.isEmpty {
+            recognizer.reset()
+            recognizer.processString(text)
+            if let lang = recognizer.dominantLanguage {
+                detected.append(lang)
+            }
+        }
+
+        guard !detected.isEmpty else { return "Unknown" }
+        if detected.count > 1 { return "Multi" }
+        return Locale.current.localizedString(forLanguageCode: detected[0].rawValue)
+            ?? detected[0].rawValue
     }
 
     // MARK: - Save Confirmation

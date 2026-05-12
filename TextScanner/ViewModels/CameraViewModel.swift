@@ -60,6 +60,15 @@ final class CameraViewModel {
     /// Controls presentation of the captured text sheet.
     var showCapturedSheet = false
 
+    /// The selected recognition languages, persisted in UserDefaults.
+    /// Empty set means auto-detect.
+    var selectedLanguages: Set<RecognitionLanguage> = [] {
+        didSet {
+            let raw = selectedLanguages.map(\.rawValue)
+            UserDefaults.standard.set(raw, forKey: "selectedLanguages")
+        }
+    }
+
     // MARK: - Services
 
     /// Camera capture service providing live preview and video frames.
@@ -85,6 +94,9 @@ final class CameraViewModel {
     ) {
         self.cameraService = cameraService
         self.textRecognitionService = textRecognitionService
+        if let saved = UserDefaults.standard.stringArray(forKey: "selectedLanguages") {
+            self.selectedLanguages = Set(saved.compactMap { RecognitionLanguage(rawValue: $0) })
+        }
         setupCameraCallbacks()
     }
 
@@ -183,7 +195,8 @@ final class CameraViewModel {
         cameraService.onFrameCaptured = { [weak self] pixelBuffer in
             guard let self else { return }
             Task { @MainActor in
-                let regions = await self.textRecognitionService.recognize(in: pixelBuffer)
+                let languages = self.selectedLanguages.map(\.visionLanguageCode)
+                let regions = await self.textRecognitionService.recognize(in: pixelBuffer, languages: languages)
 
                 if !regions.isEmpty {
                     self.lastDetectionTime = .now

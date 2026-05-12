@@ -129,7 +129,7 @@ final class CameraService: NSObject, @unchecked Sendable {
               captureSession.canAddInput(input) else { return }
         captureSession.addInput(input)
 
-        captureSession.sessionPreset = .hd1920x1080
+        captureSession.sessionPreset = .hd4K3840x2160
 
         videoOutput.alwaysDiscardsLateVideoFrames = true
         videoOutput.setSampleBufferDelegate(self, queue: videoOutputQueue)

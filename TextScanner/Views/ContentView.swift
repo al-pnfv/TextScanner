@@ -24,6 +24,7 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     @State private var showHistory = false
+    @State private var showLanguage = false
     @Query private var savedRecords: [ScanRecord]
 
     var body: some View {
@@ -67,6 +68,9 @@ struct ContentView: View {
         .sheet(isPresented: $showHistory) {
             ScanHistoryView()
         }
+        .sheet(isPresented: $showLanguage) {
+            LanguageSelectionView(selectedLanguages: $viewModel.selectedLanguages)
+        }
     }
 
     // MARK: - Camera Content
@@ -102,8 +106,8 @@ struct ContentView: View {
     /// Both are circular buttons positioned at the left and right edges.
     private var topBar: some View {
         HStack {
-            CircleButton(systemImage: "globe") {
-                // Future step: language selection sheet
+            CircleButton(systemImage: "globe", isActive: !viewModel.selectedLanguages.isEmpty) {
+                showLanguage = true
             }
             Spacer()
             CircleButton(systemImage: "doc.text", isActive: !savedRecords.isEmpty) {
