@@ -8,8 +8,7 @@
 import Foundation
 import SwiftData
 
-/// Persisted record of a captured text scan.
-/// Stores the recognized text along with metadata for later search and filtering.
+// Persisted scan record stored with SwiftData.
 @Model
 final class ScanRecord {
     var text: String

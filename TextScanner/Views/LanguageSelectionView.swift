@@ -7,6 +7,7 @@
 
 import SwiftUI
 
+// Language picker with checkboxes and an Auto button to clear selection.
 struct LanguageSelectionView: View {
     @Binding var selectedLanguages: Set<RecognitionLanguage>
     @Environment(\.dismiss) private var dismiss
@@ -60,6 +61,7 @@ struct LanguageSelectionView: View {
         .presentationBackgroundInteraction(.disabled)
     }
 
+    // Amber pill button that resets to auto-detect mode.
     private var autoButton: some View {
         Button {
             selectedLanguages.removeAll()

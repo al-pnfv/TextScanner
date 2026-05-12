@@ -7,14 +7,12 @@
 
 import Foundation
 
-/// Categorizes captured text by character count.
-/// Used as metadata when saving scan records for later filtering/search.
+// Categorizes captured text by character count for filtering.
 enum TextSize: String, Codable, Sendable, CaseIterable {
-    case small
-    case medium
-    case large
+    case small    // < 50 characters
+    case medium   // 50–199 characters
+    case large    // 200+ characters
 
-    /// Determines the text size category from the character count.
     static func from(characterCount: Int) -> TextSize {
         if characterCount < 50 {
             return .small

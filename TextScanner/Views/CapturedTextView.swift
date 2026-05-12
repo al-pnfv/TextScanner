@@ -10,10 +10,8 @@ import SwiftData
 import NaturalLanguage
 import UIKit
 
-/// Full-screen sheet displaying captured text with copy, share, and save actions.
-///
-/// The text supports native iOS text selection via long-press.
-/// Actions operate on the selected text if any, otherwise on the full text.
+// Sheet displaying captured text with copy, share, and save actions.
+// Supports native text selection; actions operate on selection or full text.
 struct CapturedTextView: View {
     let capturedText: String
     @Environment(\.modelContext) private var modelContext
@@ -59,7 +57,7 @@ struct CapturedTextView: View {
         }
     }
 
-    /// The text to act on: user selection if any, otherwise the full captured text.
+    // Uses selected text if any, otherwise the full captured text.
     private var activeText: String {
         if let selected = selectedText, !selected.isEmpty {
             return selected
@@ -99,6 +97,7 @@ struct CapturedTextView: View {
         presented.present(activityVC, animated: true)
     }
 
+    // Saves text to SwiftData; skips if duplicate exists.
     private func saveText() {
         let textToSave = activeText
         let fetchText = textToSave
@@ -136,6 +135,7 @@ struct CapturedTextView: View {
 
     // MARK: - Language Detection
 
+    // Detects language per line; returns "Multi" for mixed-language text.
     private func detectLanguage(_ text: String) -> String {
         let lines = text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         var detected: [NLLanguage] = []
@@ -163,8 +163,6 @@ struct CapturedTextView: View {
             ?? detected[0].rawValue
     }
 
-    // MARK: - Save Confirmation
-
     private func confirmationOverlay(message: String) -> some View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.circle.fill")
@@ -182,7 +180,7 @@ struct CapturedTextView: View {
 
 // MARK: - SelectableTextView
 
-/// UITextView wrapper that provides native text selection on read-only text.
+// UITextView wrapper providing native text selection on read-only text.
 struct SelectableTextView: UIViewRepresentable {
     let text: String
     @Binding var selectedText: String?
@@ -227,8 +225,7 @@ struct SelectableTextView: UIViewRepresentable {
     }
 }
 
-/// UITextView subclass that suppresses the Cut/Copy/Paste context menu
-/// while preserving selection handles and highlights.
+// UITextView that suppresses Cut/Copy/Paste menu while keeping selection.
 class NoMenuTextView: UITextView {
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         false

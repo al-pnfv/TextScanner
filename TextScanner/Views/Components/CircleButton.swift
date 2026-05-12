@@ -7,18 +7,10 @@
 
 import SwiftUI
 
-/// A reusable circular button with an SF Symbol icon and translucent background.
-///
-/// Used for the top toolbar buttons (language selection, scan history).
-/// Design: 40x40pt circle with 50% black fill, white icon centered inside.
-/// The translucent background ensures readability over the camera preview.
+// Reusable circular toolbar button. Active = black icon on amber; inactive = white on grey.
 struct CircleButton: View {
-    /// The SF Symbol name for the button's icon.
     let systemImage: String
-
     var isActive: Bool = false
-
-    /// Action invoked when the button is tapped.
     let action: () -> Void
 
     private let accentColor = Color(red: 1.0, green: 0.82, blue: 0.28)

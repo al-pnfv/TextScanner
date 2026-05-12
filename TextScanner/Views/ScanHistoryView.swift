@@ -8,6 +8,7 @@
 import SwiftUI
 import SwiftData
 
+// Scan history with search, language/size filters, and swipe-to-delete.
 struct ScanHistoryView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -26,6 +27,7 @@ struct ScanHistoryView: View {
         return f
     }()
 
+    // Filters records by search text, language, and size.
     private var filteredRecords: [ScanRecord] {
         allRecords.filter { record in
             let matchesSearch: Bool
@@ -93,7 +95,7 @@ struct ScanHistoryView: View {
         }
     }
 
-    // MARK: - Filter Bar
+    // MARK: - Filters
 
     @ViewBuilder
     private var filterBar: some View {

@@ -9,6 +9,7 @@ import SwiftUI
 import SwiftData
 import UIKit
 
+// Detail view for a saved scan: copy, share, delete actions with metadata tags.
 struct ScanDetailView: View {
     let record: ScanRecord
     @Environment(\.modelContext) private var modelContext
@@ -48,6 +49,7 @@ struct ScanDetailView: View {
             .padding(.top, 16)
             .padding(.bottom, 16)
 
+            // Metadata tags: language, size, date.
             HStack(spacing: 6) {
                 tag(record.language, color: .blue)
                 tag(record.textSize.rawValue.capitalized, color: .orange)
@@ -76,6 +78,7 @@ struct ScanDetailView: View {
         showConfirmation("Copied")
     }
 
+    // Walks the VC chain to find the topmost presenter for the share sheet.
     private func shareText() {
         guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
               let root = scene.keyWindow?.rootViewController else { return }

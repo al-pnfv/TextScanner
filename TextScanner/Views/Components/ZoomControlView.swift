@@ -7,24 +7,11 @@
 
 import SwiftUI
 
-/// A horizontal zoom level selector styled like the native Camera app.
-///
-/// Displays available zoom levels (e.g., .5, 1, 2, 3) as tappable buttons
-/// inside a pill-shaped semi-transparent background. The selected level is
-/// highlighted with a yellow tint and "x" suffix; others are white and smaller.
-///
-/// The number of buttons adapts to the device's camera hardware:
-/// - Single camera (e.g., iPhone SE): just "1"
-/// - Dual wide (e.g., iPhone 15): ".5" and "1"
-/// - Triple camera (e.g., iPhone 15 Pro): ".5", "1", "2" or "3"
+// Horizontal zoom level picker styled like the native Camera app.
+// Adapts to device hardware (single, dual, triple camera).
 struct ZoomControlView: View {
-    /// The available zoom levels to display, ordered by increasing zoom factor.
     let levels: [ZoomLevel]
-
-    /// The currently selected zoom level, highlighted in the UI.
     let currentLevel: ZoomLevel?
-
-    /// Callback invoked when the user taps a zoom level button.
     let onSelect: (ZoomLevel) -> Void
 
     var body: some View {
@@ -46,15 +33,7 @@ struct ZoomControlView: View {
         .animation(.easeInOut(duration: 0.2), value: currentLevel?.id)
     }
 
-    // MARK: - Private Helpers
-
-    /// Creates the label for a single zoom level button.
-    ///
-    /// Selected level: larger font, yellow color, "x" suffix, circle background
-    /// Unselected level: smaller font, white color, no suffix, no background
-    ///
-    /// - Parameter level: The zoom level to create a label for.
-    /// - Returns: A styled view for the zoom level button.
+    // Selected: larger yellow text with "x" suffix; unselected: smaller white text.
     @ViewBuilder
     private func zoomLabel(for level: ZoomLevel) -> some View {
         let isSelected = level.id == currentLevel?.id

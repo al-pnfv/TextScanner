@@ -7,44 +7,21 @@
 
 import SwiftUI
 
-/// A custom capture button unique to TextScanner.
-///
-/// Uses a rounded-square (squircle) shape instead of a circle to visually
-/// distinguish it from a camera shutter — this is a text capture button.
-///
-/// Visual design:
-/// - Outer: rounded-square stroke, 70×70, corner radius 20
-/// - Inner: rounded-square fill, 54×54, corner radius 14
-/// - Active state: inner square glows warm amber, outer ring brightens,
-///   and a subtle breathing pulse animation plays continuously
-/// - Inactive state: flat white at 30% opacity, no animation
-/// - Press effect: spring scale-down to 0.88
-///
-/// Fully custom — uses a DragGesture for touch handling to avoid
-/// any default Button chrome.
+// Squircle-shaped capture button with amber glow when active and pulse animation.
+// Shows "Scanning..." during multi-frame capture.
 struct CaptureButton: View {
-    /// Whether the button is interactive.
-    /// Driven by whether text is currently detected in the camera frame.
     let isActive: Bool
-
-    /// True while multi-frame capture is in progress.
     var isCapturing: Bool = false
-
-    /// Action invoked when the button is tapped while active.
     let action: () -> Void
 
-    /// Tracks the current press state for the scale animation.
     @State private var isPressed = false
-
-    /// Drives the breathing pulse animation on the inner shape when active.
     @State private var isPulsing = false
 
-    /// The warm amber color used for the active state glow.
     private let accentColor = Color(red: 1.0, green: 0.82, blue: 0.28)
 
     var body: some View {
         ZStack {
-            // Outer rounded-square ring
+            // Outer ring
             RoundedRectangle(cornerRadius: 24, style: .continuous)
                 .strokeBorder(
                     isActive ? accentColor.opacity(0.9) : Color.white.opacity(0.3),
@@ -52,7 +29,7 @@ struct CaptureButton: View {
                 )
                 .frame(width: 168, height: 67)
 
-            // Inner filled rounded-square
+            // Inner fill
             RoundedRectangle(cornerRadius: 17, style: .continuous)
                 .fill(
                     isActive
