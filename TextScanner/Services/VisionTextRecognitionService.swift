@@ -18,7 +18,8 @@ final class VisionTextRecognitionService: TextRecognitionService, @unchecked Sen
     )
 
     nonisolated func recognize(in pixelBuffer: CVPixelBuffer, languages: [String], languageCorrection: Bool = false) async -> [RecognizedTextRegion] {
-        await withCheckedContinuation { continuation in
+        nonisolated(unsafe) let buffer = pixelBuffer
+        return await withCheckedContinuation { continuation in
             recognitionQueue.async {
                 let request = VNRecognizeTextRequest()
                 request.recognitionLevel = .accurate
@@ -28,7 +29,7 @@ final class VisionTextRecognitionService: TextRecognitionService, @unchecked Sen
                 }
 
                 let handler = VNImageRequestHandler(
-                    cvPixelBuffer: pixelBuffer,
+                    cvPixelBuffer: buffer,
                     options: [:]
                 )
 
