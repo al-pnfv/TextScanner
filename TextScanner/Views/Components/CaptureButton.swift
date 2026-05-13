@@ -17,7 +17,7 @@ struct CaptureButton: View {
     @State private var isPressed = false
     @State private var isPulsing = false
 
-    private let accentColor = Color(red: 1.0, green: 0.82, blue: 0.28)
+    private let accentColor = Color.amber
 
     var body: some View {
         ZStack {

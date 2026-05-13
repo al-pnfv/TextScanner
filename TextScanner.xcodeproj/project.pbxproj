@@ -14,19 +14,11 @@
 			remoteGlobalIDString = A8B46D2F2FB39FCC00E33EE9;
 			remoteInfo = TextScanner;
 		};
-		A8B46D4A2FB39FCD00E33EE9 /* PBXContainerItemProxy */ = {
-			isa = PBXContainerItemProxy;
-			containerPortal = A8B46D282FB39FCC00E33EE9 /* Project object */;
-			proxyType = 1;
-			remoteGlobalIDString = A8B46D2F2FB39FCC00E33EE9;
-			remoteInfo = TextScanner;
-		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		A8B46D302FB39FCC00E33EE9 /* TextScanner.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TextScanner.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A8B46D3F2FB39FCD00E33EE9 /* TextScannerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TextScannerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A8B46D492FB39FCD00E33EE9 /* TextScannerUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TextScannerUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -38,11 +30,6 @@
 		A8B46D422FB39FCD00E33EE9 /* TextScannerTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = TextScannerTests;
-			sourceTree = "<group>";
-		};
-		A8B46D4C2FB39FCD00E33EE9 /* TextScannerUITests */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = TextScannerUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -62,13 +49,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A8B46D462FB39FCD00E33EE9 /* Frameworks */ = {
-			isa = PBXFrameworksBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -77,7 +57,6 @@
 			children = (
 				A8B46D322FB39FCC00E33EE9 /* TextScanner */,
 				A8B46D422FB39FCD00E33EE9 /* TextScannerTests */,
-				A8B46D4C2FB39FCD00E33EE9 /* TextScannerUITests */,
 				A8B46D312FB39FCC00E33EE9 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -87,7 +66,6 @@
 			children = (
 				A8B46D302FB39FCC00E33EE9 /* TextScanner.app */,
 				A8B46D3F2FB39FCD00E33EE9 /* TextScannerTests.xctest */,
-				A8B46D492FB39FCD00E33EE9 /* TextScannerUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -140,29 +118,6 @@
 			productReference = A8B46D3F2FB39FCD00E33EE9 /* TextScannerTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		A8B46D482FB39FCD00E33EE9 /* TextScannerUITests */ = {
-			isa = PBXNativeTarget;
-			buildConfigurationList = A8B46D592FB39FCD00E33EE9 /* Build configuration list for PBXNativeTarget "TextScannerUITests" */;
-			buildPhases = (
-				A8B46D452FB39FCD00E33EE9 /* Sources */,
-				A8B46D462FB39FCD00E33EE9 /* Frameworks */,
-				A8B46D472FB39FCD00E33EE9 /* Resources */,
-			);
-			buildRules = (
-			);
-			dependencies = (
-				A8B46D4B2FB39FCD00E33EE9 /* PBXTargetDependency */,
-			);
-			fileSystemSynchronizedGroups = (
-				A8B46D4C2FB39FCD00E33EE9 /* TextScannerUITests */,
-			);
-			name = TextScannerUITests;
-			packageProductDependencies = (
-			);
-			productName = TextScannerUITests;
-			productReference = A8B46D492FB39FCD00E33EE9 /* TextScannerUITests.xctest */;
-			productType = "com.apple.product-type.bundle.ui-testing";
-		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -177,10 +132,6 @@
 						CreatedOnToolsVersion = 26.4.1;
 					};
 					A8B46D3E2FB39FCD00E33EE9 = {
-						CreatedOnToolsVersion = 26.4.1;
-						TestTargetID = A8B46D2F2FB39FCC00E33EE9;
-					};
-					A8B46D482FB39FCD00E33EE9 = {
 						CreatedOnToolsVersion = 26.4.1;
 						TestTargetID = A8B46D2F2FB39FCC00E33EE9;
 					};
@@ -202,7 +153,6 @@
 			targets = (
 				A8B46D2F2FB39FCC00E33EE9 /* TextScanner */,
 				A8B46D3E2FB39FCD00E33EE9 /* TextScannerTests */,
-				A8B46D482FB39FCD00E33EE9 /* TextScannerUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -216,13 +166,6 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A8B46D3D2FB39FCD00E33EE9 /* Resources */ = {
-			isa = PBXResourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
-		A8B46D472FB39FCD00E33EE9 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -246,13 +189,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		A8B46D452FB39FCD00E33EE9 /* Sources */ = {
-			isa = PBXSourcesBuildPhase;
-			buildActionMask = 2147483647;
-			files = (
-			);
-			runOnlyForDeploymentPostprocessing = 0;
-		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -260,11 +196,6 @@
 			isa = PBXTargetDependency;
 			target = A8B46D2F2FB39FCC00E33EE9 /* TextScanner */;
 			targetProxy = A8B46D402FB39FCD00E33EE9 /* PBXContainerItemProxy */;
-		};
-		A8B46D4B2FB39FCD00E33EE9 /* PBXTargetDependency */ = {
-			isa = PBXTargetDependency;
-			target = A8B46D2F2FB39FCC00E33EE9 /* TextScanner */;
-			targetProxy = A8B46D4A2FB39FCD00E33EE9 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -500,46 +431,6 @@
 			};
 			name = Release;
 		};
-		A8B46D5A2FB39FCD00E33EE9 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CKHBJP2Y8K;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.alpnfv.TextScannerUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = TextScanner;
-			};
-			name = Debug;
-		};
-		A8B46D5B2FB39FCD00E33EE9 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = CKHBJP2Y8K;
-				GENERATE_INFOPLIST_FILE = YES;
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.alpnfv.TextScannerUITests;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				STRING_CATALOG_GENERATE_SYMBOLS = NO;
-				SWIFT_APPROACHABLE_CONCURRENCY = YES;
-				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_TARGET_NAME = TextScanner;
-			};
-			name = Release;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -566,15 +457,6 @@
 			buildConfigurations = (
 				A8B46D572FB39FCD00E33EE9 /* Debug */,
 				A8B46D582FB39FCD00E33EE9 /* Release */,
-			);
-			defaultConfigurationIsVisible = 0;
-			defaultConfigurationName = Release;
-		};
-		A8B46D592FB39FCD00E33EE9 /* Build configuration list for PBXNativeTarget "TextScannerUITests" */ = {
-			isa = XCConfigurationList;
-			buildConfigurations = (
-				A8B46D5A2FB39FCD00E33EE9 /* Debug */,
-				A8B46D5B2FB39FCD00E33EE9 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

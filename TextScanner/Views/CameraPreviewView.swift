@@ -115,12 +115,8 @@ struct CameraPreviewView: UIViewRepresentable {
             for rect in merged {
                 let highlight = CALayer()
                 highlight.frame = rect
-                highlight.backgroundColor = UIColor(
-                    red: 1.0, green: 0.92, blue: 0.23, alpha: 0.18
-                ).cgColor
-                highlight.borderColor = UIColor(
-                    red: 1.0, green: 0.92, blue: 0.23, alpha: 0.4
-                ).cgColor
+                highlight.backgroundColor = UIColor.highlight.withAlphaComponent(0.18).cgColor
+                highlight.borderColor = UIColor.highlight.withAlphaComponent(0.4).cgColor
                 highlight.borderWidth = 1.5
                 highlight.cornerRadius = 6
 

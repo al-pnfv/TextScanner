@@ -13,10 +13,10 @@ import CoreVideo
 // MARK: - Mock
 
 // Returns preset regions; no camera hardware needed.
-final class MockTextRecognitionService: TextRecognitionService {
+final class MockTextRecognitionService: TextRecognitionService, @unchecked Sendable {
     var regionsToReturn: [RecognizedTextRegion] = []
 
-    func recognize(in pixelBuffer: CVPixelBuffer, languages: [String], languageCorrection: Bool) async -> [RecognizedTextRegion] {
+    nonisolated func recognize(in pixelBuffer: CVPixelBuffer, languages: [String], languageCorrection: Bool) async -> [RecognizedTextRegion] {
         regionsToReturn
     }
 }

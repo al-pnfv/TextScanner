@@ -61,7 +61,7 @@ struct LanguageSelectionView: View {
                 .padding(.vertical, 10)
                 .background(
                     Capsule()
-                        .fill(isAuto ? Color(red: 1.0, green: 0.82, blue: 0.28) : Color(.systemGray5))
+                        .fill(isAuto ? Color.amber : Color(.systemGray5))
                 )
         }
     }
