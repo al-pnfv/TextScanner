@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// Locks a sheet: no drag indicator, no interactive dismiss, no background interaction.
 struct LockedSheet: ViewModifier {
     func body(content: Content) -> some View {
         content
@@ -18,7 +17,6 @@ struct LockedSheet: ViewModifier {
     }
 }
 
-// Shows a confirmation badge (checkmark + message) with auto-dismiss animation.
 struct ConfirmationOverlay: ViewModifier {
     @Binding var message: String?
 
@@ -52,7 +50,6 @@ extension View {
     }
 }
 
-// Animates a confirmation message in, then auto-hides after 1.2s.
 func showConfirmation(_ text: String, binding: Binding<String?>) {
     withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
         binding.wrappedValue = text

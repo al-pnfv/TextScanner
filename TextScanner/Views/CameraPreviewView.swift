@@ -9,8 +9,6 @@ import SwiftUI
 import AVFoundation
 import CoreMedia
 
-// Displays live camera preview with yellow highlight overlays on detected text.
-// Uses AVCaptureVideoPreviewLayer as the backing layer for GPU-accelerated rendering.
 struct CameraPreviewView: UIViewRepresentable {
     let session: AVCaptureSession
     let recognizedRegions: [RecognizedTextRegion]
@@ -24,7 +22,7 @@ struct CameraPreviewView: UIViewRepresentable {
         view.previewLayer.session = session
         view.previewLayer.videoGravity = .resizeAspectFill
 
-        // Set portrait rotation once session starts (connection is nil until then).
+        // connection doesn't exist yet when session isn't running, so we observe
         context.coordinator.observation = session.observe(\.isRunning, options: [.new]) { [weak view] _, change in
             guard change.newValue == true else { return }
             DispatchQueue.main.async {
@@ -47,9 +45,6 @@ struct CameraPreviewView: UIViewRepresentable {
         var observation: NSKeyValueObservation?
     }
 
-    // MARK: - PreviewUIView
-
-    // UIView with AVCaptureVideoPreviewLayer as its root layer.
     class PreviewUIView: UIView {
         override class var layerClass: AnyClass {
             AVCaptureVideoPreviewLayer.self
@@ -61,8 +56,7 @@ struct CameraPreviewView: UIViewRepresentable {
 
         private var highlightLayers: [CALayer] = []
 
-        // Converts Vision bounding boxes to screen coordinates and draws highlights.
-        // Pipeline: flip Y → aspect-fill scale → offset for crop.
+        // Vision coords → screen coords, accounting for aspect-fill crop
         func updateHighlights(_ regions: [RecognizedTextRegion]) {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
@@ -81,7 +75,7 @@ struct CameraPreviewView: UIViewRepresentable {
             let dims = CMVideoFormatDescriptionGetDimensions(
                 input.device.activeFormat.formatDescription
             )
-            // Swapped because video is rotated to portrait.
+            // swapped because portrait
             let videoW = CGFloat(dims.height)
             let videoH = CGFloat(dims.width)
 
@@ -131,7 +125,6 @@ struct CameraPreviewView: UIViewRepresentable {
             CATransaction.commit()
         }
 
-        // Merges vertically close rects into paragraph-level groups.
         private static func mergeNearbyRects(_ rects: [CGRect]) -> [CGRect] {
             guard !rects.isEmpty else { return [] }
 

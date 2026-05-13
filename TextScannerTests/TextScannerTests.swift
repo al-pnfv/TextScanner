@@ -10,9 +10,6 @@ import Foundation
 import CoreVideo
 @testable import TextScanner
 
-// MARK: - Mock
-
-// Returns preset regions; no camera hardware needed.
 final class MockTextRecognitionService: TextRecognitionService, @unchecked Sendable {
     var regionsToReturn: [RecognizedTextRegion] = []
 
@@ -21,9 +18,8 @@ final class MockTextRecognitionService: TextRecognitionService, @unchecked Senda
     }
 }
 
-// MARK: - TextSize Tests
+// MARK: - TextSize
 
-// Verifies character count → size category boundaries.
 struct TextSizeTests {
 
     @Test func smallText() {
@@ -42,9 +38,6 @@ struct TextSizeTests {
     }
 }
 
-// MARK: - RecognitionLanguage Tests
-
-// Verifies language codes, display names, and case count.
 struct RecognitionLanguageTests {
 
     @Test func languageCodes() {
@@ -64,9 +57,8 @@ struct RecognitionLanguageTests {
     }
 }
 
-// MARK: - Text Similarity Tests
+// MARK: - Similarity
 
-// Tests character-level similarity algorithm used in multi-frame merge.
 @MainActor
 struct TextSimilarityTests {
 
@@ -97,13 +89,11 @@ struct TextSimilarityTests {
     }
 }
 
-// MARK: - Multi-Frame Merge Tests
+// MARK: - Merge
 
-// Tests deduplication: IoU grouping, confidence selection, noise filtering, sort order.
 @MainActor
 struct MergeFramesTests {
 
-    // Helper to create a region with given text, position, and confidence.
     private func region(_ text: String, x: CGFloat, y: CGFloat, confidence: Float) -> RecognizedTextRegion {
         RecognizedTextRegion(
             text: text,
@@ -180,9 +170,6 @@ struct MergeFramesTests {
     }
 }
 
-// MARK: - CameraViewModel Tests
-
-// Tests dependency injection and capture guard logic using mock service.
 @MainActor
 struct CameraViewModelTests {
 
@@ -206,9 +193,6 @@ struct CameraViewModelTests {
     }
 }
 
-// MARK: - ScanRecord Tests
-
-// Tests SwiftData model initialization and default date.
 struct ScanRecordTests {
 
     @Test func initSetsProperties() {

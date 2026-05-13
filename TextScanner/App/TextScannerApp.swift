@@ -10,7 +10,6 @@ import SwiftData
 
 @main
 struct TextScannerApp: App {
-    // Forces portrait-only orientation.
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
@@ -22,7 +21,7 @@ struct TextScannerApp: App {
     }
 }
 
-// Locks interface to portrait orientation.
+// portrait only
 class AppDelegate: NSObject, UIApplicationDelegate {
     func application(
         _ application: UIApplication,

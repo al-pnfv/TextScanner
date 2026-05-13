@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// Colored capsule pill for metadata tags (language, size, date).
 struct TagView: View {
     let title: String
     let color: Color

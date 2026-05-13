@@ -8,7 +8,6 @@
 import SwiftUI
 import SwiftData
 
-// Detail view for a saved scan: copy, share, delete actions with metadata tags.
 struct ScanDetailView: View {
     let record: ScanRecord
     @Environment(\.modelContext) private var modelContext
@@ -39,7 +38,6 @@ struct ScanDetailView: View {
             .padding(.top, 16)
             .padding(.bottom, 16)
 
-            // Metadata tags: language, size, date.
             HStack(spacing: 6) {
                 TagView(title: record.language, color: .blue)
                 TagView(title: record.textSize.rawValue.capitalized, color: .orange)
@@ -53,8 +51,6 @@ struct ScanDetailView: View {
         .lockedSheet()
         .confirmationOverlay(message: $confirmationMessage)
     }
-
-    // MARK: - Actions
 
     private func copyText() {
         UIPasteboard.general.string = activeText

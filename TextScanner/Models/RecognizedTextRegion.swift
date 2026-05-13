@@ -7,8 +7,7 @@
 
 import Foundation
 
-// A detected text block with its location and confidence score.
-// Bounding box uses Vision coordinates: normalized 0–1, bottom-left origin.
+// boundingBox is in Vision coordinates (0-1, origin bottom-left)
 struct RecognizedTextRegion: Identifiable, Sendable {
     let id: UUID
     let text: String

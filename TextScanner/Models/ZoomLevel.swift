@@ -7,10 +7,9 @@
 
 import Foundation
 
-// A discrete camera zoom stop corresponding to a physical or digital lens.
 struct ZoomLevel: Identifiable, Equatable, Sendable {
-    let id: String           // e.g. "ultrawide", "wide", "tele_0"
-    let displayName: String  // e.g. ".5", "1", "2"
-    let displayFactor: CGFloat  // user-facing multiplier (0.5, 1, 2, 3)
-    let zoomFactor: CGFloat     // AVCaptureDevice videoZoomFactor value
+    let id: String
+    let displayName: String
+    let displayFactor: CGFloat   // what user sees (0.5x, 1x, 2x...)
+    let zoomFactor: CGFloat      // actual AVCaptureDevice value
 }

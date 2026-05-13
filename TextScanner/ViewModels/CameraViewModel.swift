@@ -8,19 +8,13 @@
 import AVFoundation
 import Observation
 
-// Main view model: coordinates camera, text recognition, and UI state.
-// Uses injectable TextRecognitionService for testability.
 @Observable
 @MainActor
 final class CameraViewModel {
 
-    // MARK: - Permission State
-
     enum PermissionState {
         case notDetermined, granted, denied
     }
-
-    // MARK: - UI State
 
     private(set) var permissionState: PermissionState = .notDetermined
     private(set) var recognizedRegions: [RecognizedTextRegion] = []
@@ -31,7 +25,7 @@ final class CameraViewModel {
     var showCapturedSheet = false
     private(set) var isCapturing = false
 
-    // Persisted language selection; empty = auto-detect.
+    // empty = auto-detect
     var selectedLanguages: Set<RecognitionLanguage> = [] {
         didSet {
             let raw = selectedLanguages.map(\.rawValue)
@@ -39,15 +33,11 @@ final class CameraViewModel {
         }
     }
 
-    // MARK: - Services
-
     let cameraService: CameraService
     @ObservationIgnored private let textRecognitionService: TextRecognitionService
     @ObservationIgnored private var lastDetectionTime: ContinuousClock.Instant?
     @ObservationIgnored private var captureBuffer: [[RecognizedTextRegion]] = []
     @ObservationIgnored private let captureFrameCount = 7
-
-    // MARK: - Init
 
     init(
         cameraService: CameraService? = nil,
@@ -60,8 +50,6 @@ final class CameraViewModel {
         }
         setupCameraCallbacks()
     }
-
-    // MARK: - Permissions
 
     func checkPermission() {
         switch AVCaptureDevice.authorizationStatus(for: .video) {
@@ -81,8 +69,6 @@ final class CameraViewModel {
         permissionState = granted ? .granted : .denied
     }
 
-    // MARK: - Camera Lifecycle
-
     func startCamera() {
         cameraService.start()
     }
@@ -91,23 +77,19 @@ final class CameraViewModel {
         cameraService.stop()
     }
 
-    // MARK: - Zoom
-
     func setZoomLevel(_ level: ZoomLevel) {
         currentZoomLevel = level
         cameraService.setZoom(level.zoomFactor)
     }
 
-    // MARK: - Multi-Frame Capture
+    // MARK: - Capture
 
-    // Starts collecting frames for confidence-boosted capture.
     func captureText() {
         guard !recognizedRegions.isEmpty, !isCapturing else { return }
         captureBuffer = []
         isCapturing = true
     }
 
-    // Merges buffered frames and shows the captured text sheet.
     private func finishCapture() {
         isCapturing = false
         let merged = Self.mergeFrames(captureBuffer)
@@ -120,10 +102,10 @@ final class CameraViewModel {
         showCapturedSheet = true
     }
 
-    // MARK: - Frame Merge Logic
+    // MARK: - Multi-frame merge
 
-    // Groups text regions across frames by spatial overlap (IoU) or text similarity.
-    // Keeps the highest-confidence version; filters noise (< 2 appearances).
+    // groups regions across frames by overlap or text similarity,
+    // then keeps only the highest-confidence version of each group
     static func mergeFrames(_ frames: [[RecognizedTextRegion]]) -> [RecognizedTextRegion] {
         var groups: [(best: RecognizedTextRegion, count: Int)] = []
 
@@ -150,7 +132,6 @@ final class CameraViewModel {
             .map(\.best)
     }
 
-    // Intersection over Union for two rectangles.
     private static func iou(_ a: CGRect, _ b: CGRect) -> CGFloat {
         let intersection = a.intersection(b)
         guard !intersection.isNull else { return 0 }
@@ -160,7 +141,6 @@ final class CameraViewModel {
         return intersectionArea / unionArea
     }
 
-    // Character-level similarity (0–1). Case insensitive.
     static func textSimilarity(_ a: String, _ b: String) -> Double {
         let aLower = a.lowercased()
         let bLower = b.lowercased()
@@ -177,18 +157,13 @@ final class CameraViewModel {
         return Double(matches) / Double(max(aLower.count, bLower.count))
     }
 
-    // MARK: - Camera Callbacks
-
-    // Wires camera frame delivery to text recognition and UI updates.
     private func setupCameraCallbacks() {
-        // Receives zoom levels when session is configured.
         cameraService.onSessionConfigured = { [weak self] levels, defaultLevel in
             guard let self else { return }
             self.availableZoomLevels = levels
             self.currentZoomLevel = defaultLevel
         }
 
-        // Processes each frame: runs recognition, updates UI, buffers during capture.
         cameraService.onFrameCaptured = { [weak self] pixelBuffer in
             guard let self else { return }
             Task { @MainActor in
@@ -206,7 +181,7 @@ final class CameraViewModel {
                     self.hasDetectedText = false
                 }
 
-                // Buffer frames during multi-frame capture.
+                // capture mode: buffer frames until we have enough
                 if self.isCapturing && !regions.isEmpty {
                     self.captureBuffer.append(regions)
                     if self.captureBuffer.count >= self.captureFrameCount {

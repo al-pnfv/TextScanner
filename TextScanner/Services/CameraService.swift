@@ -8,16 +8,11 @@
 import AVFoundation
 import os
 
-// Manages AVFoundation camera pipeline: device selection, session lifecycle,
-// frame delivery, and zoom control. Thread-safe via dedicated serial queues.
 final class CameraService: NSObject, @unchecked Sendable {
 
     let captureSession = AVCaptureSession()
 
-    // Called on video queue when a new frame is ready (throttled to one at a time).
     nonisolated(unsafe) var onFrameCaptured: ((CVPixelBuffer) -> Void)?
-
-    // Called on main thread when session is configured with available zoom levels.
     nonisolated(unsafe) var onSessionConfigured: (([ZoomLevel], ZoomLevel?) -> Void)?
 
     private var currentDevice: AVCaptureDevice?
@@ -30,9 +25,6 @@ final class CameraService: NSObject, @unchecked Sendable {
         super.init()
     }
 
-    // MARK: - Session Lifecycle
-
-    // Configures and starts the capture session on a background queue.
     nonisolated func start() {
         sessionQueue.async { [weak self] in
             self?.configureSession()
@@ -40,16 +32,12 @@ final class CameraService: NSObject, @unchecked Sendable {
         }
     }
 
-    // Stops the capture session.
     nonisolated func stop() {
         sessionQueue.async { [weak self] in
             self?.captureSession.stopRunning()
         }
     }
 
-    // MARK: - Zoom
-
-    // Smoothly ramps to the target zoom factor.
     nonisolated func setZoom(_ factor: CGFloat) {
         sessionQueue.async { [weak self] in
             guard let device = self?.currentDevice else { return }
@@ -61,12 +49,10 @@ final class CameraService: NSObject, @unchecked Sendable {
         }
     }
 
-    // Unlocks frame throttle — must be called after processing each frame.
+    // must call this after processing or frames will stop coming
     nonisolated func frameProcessingComplete() {
         processingLock.withLock { $0 = false }
     }
-
-    // MARK: - Session Configuration
 
     private func configureSession() {
         captureSession.beginConfiguration()
@@ -87,7 +73,7 @@ final class CameraService: NSObject, @unchecked Sendable {
         guard captureSession.canAddOutput(videoOutput) else { return }
         captureSession.addOutput(videoOutput)
 
-        // Rotate output to portrait so Vision sees upright text.
+        // without this Vision gets rotated frames and detection is garbage
         if let connection = videoOutput.connection(with: .video) {
             connection.videoRotationAngle = 90
         }
@@ -108,9 +94,7 @@ final class CameraService: NSObject, @unchecked Sendable {
         }
     }
 
-    // MARK: - Device Selection
-
-    // Picks the best back camera, preferring multi-lens virtual devices.
+    // tries triple first, then dual, then falls back to basic wide
     private static func bestBackCamera() -> AVCaptureDevice? {
         let preferred: [AVCaptureDevice.DeviceType] = [
             .builtInTripleCamera,
@@ -126,10 +110,9 @@ final class CameraService: NSObject, @unchecked Sendable {
         return discovery.devices.first
     }
 
-    // MARK: - Zoom Level Detection
+    // MARK: - Zoom levels
 
-    // Builds user-facing zoom stops from physical lens switch-over factors.
-    // 1× = wide lens; ultra-wide = 0.5×; telephoto = 2×/3× etc.
+    // figures out what zoom stops the device supports based on physical lenses
     private static func buildZoomLevels(for device: AVCaptureDevice) -> [ZoomLevel] {
         let switchOvers = device.virtualDeviceSwitchOverVideoZoomFactors
             .map { CGFloat($0.doubleValue) }
@@ -171,7 +154,7 @@ final class CameraService: NSObject, @unchecked Sendable {
             ))
         }
 
-        // Add digital 2× if no optical stop near 2×.
+        // fallback: add a digital 2x if the hardware doesn't have one
         let hasNear2x = levels.contains { abs($0.displayFactor - 2) < 0.25 }
         let canReach2x = (2 * referenceFactor) <= device.maxAvailableVideoZoomFactor
         if !hasNear2x && canReach2x {
@@ -196,10 +179,7 @@ private extension CGFloat {
     }
 }
 
-// MARK: - Frame Delivery
-
 extension CameraService: AVCaptureVideoDataOutputSampleBufferDelegate {
-    // Delivers frames one at a time; drops frames while one is being processed.
     nonisolated func captureOutput(
         _ output: AVCaptureOutput,
         didOutput sampleBuffer: CMSampleBuffer,

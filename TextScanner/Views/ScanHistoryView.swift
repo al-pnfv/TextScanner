@@ -8,7 +8,6 @@
 import SwiftUI
 import SwiftData
 
-// Scan history with search, language/size filters, and swipe-to-delete.
 struct ScanHistoryView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
@@ -27,7 +26,6 @@ struct ScanHistoryView: View {
         return f
     }()
 
-    // Filters records by search text, language, and size.
     private var filteredRecords: [ScanRecord] {
         allRecords.filter { record in
             let matchesSearch: Bool
@@ -66,8 +64,6 @@ struct ScanHistoryView: View {
         }
     }
 
-    // MARK: - Top Bar
-
     private var topBar: some View {
         VStack(spacing: 0) {
             HStack {
@@ -82,8 +78,6 @@ struct ScanHistoryView: View {
             .padding(.bottom, 16)
         }
     }
-
-    // MARK: - Filters
 
     @ViewBuilder
     private var filterBar: some View {
@@ -128,8 +122,6 @@ struct ScanHistoryView: View {
         }
     }
 
-    // MARK: - Search
-
     private var searchBar: some View {
         HStack(spacing: 8) {
             Image(systemName: "magnifyingglass")
@@ -142,8 +134,6 @@ struct ScanHistoryView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 8)
     }
-
-    // MARK: - List
 
     private var recordList: some View {
         List {
@@ -175,8 +165,6 @@ struct ScanHistoryView: View {
         }
     }
 
-    // MARK: - Empty State
-
     private var emptyState: some View {
         VStack(spacing: 12) {
             Spacer()
@@ -190,8 +178,6 @@ struct ScanHistoryView: View {
         }
         .frame(maxWidth: .infinity)
     }
-
-    // MARK: - Helpers
 
     private func filterTag(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {

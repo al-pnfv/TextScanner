@@ -8,7 +8,6 @@
 import SwiftUI
 import SwiftData
 
-// Root view: routes between permission screen and camera scanning interface.
 struct ContentView: View {
     @State private var viewModel = CameraViewModel()
     @Environment(\.scenePhase) private var scenePhase
@@ -60,8 +59,6 @@ struct ContentView: View {
         }
     }
 
-    // MARK: - Camera Content
-
     @ViewBuilder
     private var cameraContent: some View {
         ZStack {
@@ -79,7 +76,6 @@ struct ContentView: View {
         }
     }
 
-    // Language and history buttons.
     private var topBar: some View {
         HStack {
             CircleButton(systemImage: "globe", isActive: !viewModel.selectedLanguages.isEmpty) {
@@ -94,7 +90,6 @@ struct ContentView: View {
         .padding(.top, 8)
     }
 
-    // Zoom selector and capture button.
     private var bottomControls: some View {
         VStack(spacing: 20) {
             if !viewModel.availableZoomLevels.isEmpty {

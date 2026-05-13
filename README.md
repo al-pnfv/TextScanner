@@ -1,102 +1,46 @@
 # TextScanner
 
-iOS app that uses the camera to detect, capture, and save text in real time using Apple's Vision framework.
-
-## Requirements
-
-- Xcode 16+
-- iOS 17.0+
-- Physical iPhone (camera not available in Simulator)
+Camera-based text scanner for iOS. Points at text, recognizes it in real time via Vision framework, captures with multi-frame confidence boosting.
 
 ## Setup
 
-1. Open `TextScanner.xcodeproj` in Xcode
-2. Select your development team in Signing & Capabilities
-3. Build and run on a physical device
+Requires Xcode 16+, iOS 17+, physical iPhone (no Simulator — needs camera).
 
-## Stack
+1. Open `TextScanner.xcodeproj`
+2. Set your dev team in Signing & Capabilities
+3. Run on device
 
-- **UI**: SwiftUI, UIKit (camera preview, text selection)
-- **Architecture**: MVVM with `@Observable` and `@MainActor`
-- **Camera**: AVFoundation (AVCaptureSession, AVCaptureVideoDataOutput)
-- **OCR**: Vision framework (VNRecognizeTextRequest)
-- **Persistence**: SwiftData (scan records), UserDefaults (language selection)
-- **Language Detection**: NaturalLanguage (NLLanguageRecognizer)
-- **Testing**: Swift Testing framework
-- **Target**: iOS 17+, iPhone only
+## What it does
 
-## Architecture
+- Live camera preview with yellow highlights over detected text
+- Tap capture → collects 7 frames, merges results by spatial overlap (IoU) and text similarity, keeps highest confidence version per region. Regions seen in fewer than 2 frames get filtered as noise
+- Copy / share / save captured text, with native text selection
+- Scan history stored in SwiftData — search, filter by language or size, swipe to delete
+- Each saved scan has a detail page with metadata tags
+- Language selection: English, Russian, French, or auto-detect. Selecting a language improves recognition accuracy but doesn't restrict it — Vision will still pick up text in other languages since it doesn't support exclusive filtering. Tags mixed-language scans as "Multi"
+- Zoom control that adapts to device hardware (ultra-wide, wide, telephoto)
 
-MVVM with SwiftUI, SwiftData, and AVFoundation.
+## How it's built
 
-```
-App/                → Entry point, portrait lock
-Models/             → Data types (ScanRecord, RecognizedTextRegion, ZoomLevel, etc.)
-Services/           → Camera pipeline, text recognition protocol + Vision implementation
-ViewModels/         → CameraViewModel (coordinates camera, recognition, UI state)
-Views/              → SwiftUI screens and reusable components
-```
+SwiftUI + MVVM with `@Observable`. Camera pipeline is AVFoundation, OCR is Vision framework, persistence is SwiftData.
 
-### Key Layers
+Key files:
+- `CameraService` — manages AVCaptureSession, frame delivery, zoom
+- `TextRecognitionService` — protocol so you can swap Vision for something else
+- `VisionTextRecognitionService` — the actual Vision implementation, runs on a dedicated DispatchQueue (Vision's `perform()` is synchronous and blocks, so keeping it off the cooperative pool)
+- `CameraViewModel` — ties everything together, handles multi-frame merge logic
+- `CapturedTextView` — results sheet with copy/share/save and language detection via NLLanguageRecognizer
 
-| Layer | Responsibility |
-|-------|---------------|
-| `CameraService` | AVFoundation session, frame delivery, zoom control |
-| `TextRecognitionService` | Protocol for swappable OCR engines |
-| `VisionTextRecognitionService` | Vision framework implementation |
-| `CameraViewModel` | Coordinates services, manages UI state, multi-frame merge |
+Language correction (`usesLanguageCorrection`) is only turned on during capture, not live preview — it improves accuracy but adds latency that would make the preview feel sluggish.
 
-## Features
+## Tests
 
-- **Live scanning** — real-time text detection with yellow highlight overlays
-- **Multi-frame capture** — collects 7 frames, merges by IoU + text similarity, keeps highest confidence
-- **Copy / Share / Save** — captured text actions with native text selection support
-- **Scan history** — SwiftData persistence with search, language/size filters, swipe-to-delete
-- **Scan detail** — dedicated view for each saved scan with copy, share, delete actions and metadata tags (language, size, date/time)
-- **Multi-language** — English, Russian, French with auto-detect; "Multi" tag for mixed-language text
-- **Zoom control** — adapts to device hardware (ultra-wide, wide, telephoto)
+21 unit tests using Swift Testing framework. Run with Cmd+U.
 
-## Design Decisions
+Covers: text size boundaries, language codes, text similarity algorithm, multi-frame merge (IoU grouping, confidence selection, noise filtering, sort order), view model injection, scan record model.
 
-**Multi-frame confidence boosting** — Instead of single-frame capture, the app collects 7 consecutive frames and merges results. Text regions are grouped by spatial overlap (IoU > 0.3) or character similarity (> 80%). Only regions appearing in 2+ frames survive, filtering transient noise. The highest-confidence version of each region is kept.
+`MockTextRecognitionService` conforms to the protocol so tests don't need camera hardware.
 
-**Language correction on capture only** — `usesLanguageCorrection` is enabled during the 7-frame capture pass but disabled during live preview. This balances accuracy (correction improves recognition quality) with performance (correction adds latency that would hurt preview smoothness).
+## AI Assistance
 
-**Protocol-based recognition** — `TextRecognitionService` protocol allows the Vision implementation to be swapped for alternatives (ML Kit, Tesseract, custom models) without changing any other code. The view model accepts the service via initializer injection.
-
-**Dedicated queues for Vision** — Recognition runs on a dedicated serial `DispatchQueue` rather than Swift's cooperative thread pool. Vision's `perform()` is synchronous and CPU-heavy; running it on the cooperative pool would starve other async tasks.
-
-**SwiftData over UserDefaults** — Scan records use SwiftData for structured persistence with query/filter support. Language selection uses UserDefaults since it's a simple set of strings.
-
-## Testing
-
-21 unit tests covering core business logic. Run via Xcode (Cmd+U) or:
-
-```
-xcodebuild test -scheme TextScanner -destination 'platform=iOS,name=<device>'
-```
-
-### Test Coverage
-
-| Test Suite | What it covers |
-|-----------|---------------|
-| `TextSizeTests` | Character count → size category boundaries |
-| `RecognitionLanguageTests` | Vision language codes, display names |
-| `TextSimilarityTests` | Character-level similarity edge cases |
-| `MergeFramesTests` | Deduplication: IoU grouping, confidence selection, noise filtering, sort order |
-| `CameraViewModelTests` | Mock service injection, capture guard logic |
-| `ScanRecordTests` | Model initialization, default date |
-
-### Testability
-
-- `MockTextRecognitionService` conforms to the protocol and returns preset results
-- `CameraViewModel` accepts injectable services — no camera hardware needed for tests
-- Static methods (`mergeFrames`, `textSimilarity`) are directly testable
-
-## Assumptions
-
-- iPhone only, portrait orientation
-- Dark mode UI (forced via `.preferredColorScheme(.dark)`)
-- Camera permission is requested once; denied users are directed to Settings
-- Duplicate detection for saved scans is based on exact text match
-- 4K capture preset for maximum recognition quality
+Used Claude (Anthropic) as a coding assistant during development — mainly for boilerplate generation, refactoring repetitive SwiftUI patterns into shared components, and writing unit test scaffolding. Architecture decisions, feature design, and the overall structure were done independently.

@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// Reusable 44pt circle button for sheet toolbars (copy, share, close, delete, etc).
 struct ActionButton: View {
     let systemImage: String
     var color: Color = .primary

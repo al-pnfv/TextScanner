@@ -7,7 +7,6 @@
 
 import Foundation
 
-// Supported languages for text recognition.
 enum RecognitionLanguage: String, CaseIterable, Identifiable, Codable {
     case english = "en"
     case russian = "ru"
@@ -15,7 +14,6 @@ enum RecognitionLanguage: String, CaseIterable, Identifiable, Codable {
 
     var id: String { rawValue }
 
-    // Human-readable name for UI display.
     var displayName: String {
         switch self {
         case .english: return "English"
@@ -24,7 +22,7 @@ enum RecognitionLanguage: String, CaseIterable, Identifiable, Codable {
         }
     }
 
-    // Language code used by Vision framework.
+    // maps to what Vision expects (e.g. "en-US")
     var visionLanguageCode: String {
         switch self {
         case .english: return "en-US"

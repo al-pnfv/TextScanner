@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-// Horizontal zoom level picker styled like the native Camera app.
-// Adapts to device hardware (single, dual, triple camera).
+// zoom picker, similar to how the stock Camera app does it
 struct ZoomControlView: View {
     let levels: [ZoomLevel]
     let currentLevel: ZoomLevel?
@@ -33,7 +32,6 @@ struct ZoomControlView: View {
         .animation(.easeInOut(duration: 0.2), value: currentLevel?.id)
     }
 
-    // Selected: larger yellow text with "x" suffix; unselected: smaller white text.
     @ViewBuilder
     private func zoomLabel(for level: ZoomLevel) -> some View {
         let isSelected = level.id == currentLevel?.id

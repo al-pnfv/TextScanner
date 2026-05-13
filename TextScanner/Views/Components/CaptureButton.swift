@@ -7,8 +7,6 @@
 
 import SwiftUI
 
-// Squircle-shaped capture button with amber glow when active and pulse animation.
-// Shows "Scanning..." during multi-frame capture.
 struct CaptureButton: View {
     let isActive: Bool
     var isCapturing: Bool = false

@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// Shows camera permission request or Settings deep-link when access is denied.
 struct CameraPermissionView: View {
     let permissionState: CameraViewModel.PermissionState
     let onRequestPermission: () -> Void

@@ -9,8 +9,6 @@ import SwiftUI
 import SwiftData
 import NaturalLanguage
 
-// Sheet displaying captured text with copy, share, and save actions.
-// Supports native text selection; actions operate on selection or full text.
 struct CapturedTextView: View {
     let capturedText: String
     @Environment(\.modelContext) private var modelContext
@@ -40,15 +38,12 @@ struct CapturedTextView: View {
         .confirmationOverlay(message: $confirmationMessage)
     }
 
-    // Uses selected text if any, otherwise the full captured text.
     private var activeText: String {
         if let selected = selectedText, !selected.isEmpty {
             return selected
         }
         return capturedText
     }
-
-    // MARK: - Actions
 
     private func copyText() {
         UIPasteboard.general.string = activeText
@@ -59,7 +54,7 @@ struct CapturedTextView: View {
         ShareHelper.share(activeText)
     }
 
-    // Saves text to SwiftData; skips if duplicate exists.
+    // checks for exact duplicate before saving
     private func saveText() {
         let textToSave = activeText
         let fetchText = textToSave
@@ -84,9 +79,7 @@ struct CapturedTextView: View {
         showConfirmation("Saved", binding: $confirmationMessage)
     }
 
-    // MARK: - Language Detection
-
-    // Detects language per line; returns "Multi" for mixed-language text.
+    // checks each line separately so we can tag mixed-language scans as "Multi"
     private func detectLanguage(_ text: String) -> String {
         let lines = text.components(separatedBy: .newlines).filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         var detected: [NLLanguage] = []
@@ -117,7 +110,6 @@ struct CapturedTextView: View {
 
 // MARK: - SelectableTextView
 
-// UITextView wrapper providing native text selection on read-only text.
 struct SelectableTextView: UIViewRepresentable {
     let text: String
     @Binding var selectedText: String?
@@ -167,7 +159,7 @@ struct SelectableTextView: UIViewRepresentable {
     }
 }
 
-// UITextView that suppresses Cut/Copy/Paste menu while keeping selection.
+// we handle copy ourselves, so disable the default edit menu
 class NoMenuTextView: UITextView {
     override func canPerformAction(_ action: Selector, withSender sender: Any?) -> Bool {
         false

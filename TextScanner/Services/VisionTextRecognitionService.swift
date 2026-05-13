@@ -8,10 +8,10 @@
 import Foundation
 import Vision
 
-// Text recognition using Apple's Vision framework.
-// Runs on a dedicated queue to avoid blocking main thread or cooperative pool.
 final class VisionTextRecognitionService: TextRecognitionService, @unchecked Sendable {
 
+    // dedicated queue because Vision's perform() is synchronous and heavy —
+    // don't want to block Swift's cooperative pool with it
     private let recognitionQueue = DispatchQueue(
         label: "com.textscanner.recognition",
         qos: .userInitiated
@@ -27,7 +27,6 @@ final class VisionTextRecognitionService: TextRecognitionService, @unchecked Sen
                     request.recognitionLanguages = languages
                 }
 
-                // Video output is already rotated to portrait — no orientation hint needed.
                 let handler = VNImageRequestHandler(
                     cvPixelBuffer: pixelBuffer,
                     options: [:]

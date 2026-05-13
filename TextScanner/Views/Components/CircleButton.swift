@@ -7,7 +7,6 @@
 
 import SwiftUI
 
-// Reusable circular toolbar button. Active = black icon on amber; inactive = white on grey.
 struct CircleButton: View {
     let systemImage: String
     var isActive: Bool = false
